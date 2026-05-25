@@ -42,6 +42,46 @@ class ReadFileTool(Tool):
 		except Exception as e:
 			return f"Error reading file: {str(e)}"
 
+
+class WriteFileTool(Tool):
+	@staticmethod
+	def define() -> Dict[str, Any]:
+		return {
+			"type": "function",
+			"function": {
+				"name": "write_file",
+				"description": "Write content to a file",
+				"parameters": {
+					"type": "object",
+					"properties": {
+						"file_path": {
+							"type": "string",
+							"description": "The path to the file to write to"
+						},
+						"content": {
+							"type": "string",
+							"description": "The content to write to the file"
+						}
+					},
+					"required": ["file_path", "content"]
+				}
+			}
+		}
+	
+	@staticmethod
+	def execute(**kwargs) -> Any:
+		file_path = kwargs.get("file_path")
+		content = kwargs.get("content")
+		if not file_path or content is None:
+			return "Error: 'file_path' and 'content' arguments are required"
+		try:
+			with open(file_path, "w") as f:
+				f.write(content)
+			return f"Successfully wrote to {file_path}"
+		except Exception as e:
+			return f"Error writing to file: {str(e)}"
+
 ALL_TOOLS = {
 	"read_file": ReadFileTool,
+	"write_file": WriteFileTool,
 }
