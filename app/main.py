@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+from json import loads
 from app.tools import ALL_TOOLS
 
 from openai import OpenAI
@@ -31,7 +32,21 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    print(chat.choices[0].message.content)
+    response = chat.choices[0].message
+    assert response, "no response in choices[0]"
+    
+    for tool_call in response.tool_calls or []:
+        assert tool_call.function, "tool call has no function"
+        tool = ALL_TOOLS.get(tool_call.function.name)
+        if not tool:
+            print(f"Unknown tool: {tool_call.function.name}", file=sys.stderr)
+            continue
+        # json decode args
+        args = loads(tool_call.function.arguments) if tool_call.function.arguments else {}
+        result = tool.execute(**args)
+        print(result)
+        return
+    print(response.content)
 
 
 if __name__ == "__main__":
