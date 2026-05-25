@@ -81,7 +81,41 @@ class WriteFileTool(Tool):
 		except Exception as e:
 			return f"Error writing to file: {str(e)}"
 
+class BashTool(Tool):
+	@staticmethod
+	def define() -> Dict[str, Any]:
+		return {
+			"type": "function",
+			"function": {
+				"name": "bash",
+				"description": "Execute a bash command and return the output",
+				"parameters": {
+					"type": "object",
+					"properties": {
+						"command": {
+							"type": "string",
+							"description": "The bash command to execute"
+						}
+					},
+					"required": ["command"]
+				}
+			}
+		}
+	
+	@staticmethod
+	def execute(**kwargs) -> Any:
+		import subprocess
+		command = kwargs.get("command")
+		if not command:
+			return "Error: 'command' argument is required"
+		try:
+			result = subprocess.run(command, shell=True, capture_output=True, text=True)
+			return result.stdout if result.returncode == 0 else f"Error executing command: {result.stderr}"
+		except Exception as e:
+			return f"Error executing command: {str(e)}"
+
 ALL_TOOLS = {
 	"read_file": ReadFileTool,
 	"write_file": WriteFileTool,
+	"bash": BashTool,
 }
